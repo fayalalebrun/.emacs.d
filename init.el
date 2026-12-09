@@ -323,6 +323,19 @@ Some packages/modes can transiently remap these during startup."
 
 
 
+(defun my-aoc-elisp-flymake-setup ()
+  "Show compiler diagnostics without Checkdoc notes in AoC Lisp buffers."
+  (when (and buffer-file-truename
+             (string-prefix-p (file-truename "~/projects/aoc/")
+                              (expand-file-name buffer-file-truename)))
+    (setq-local flymake-diagnostic-functions '(elisp-flymake-byte-compile))
+    (setq-local flymake-show-diagnostics-at-end-of-line 'short)
+    (when (trusted-content-p)
+      (flymake-mode 1))))
+
+(add-hook 'emacs-lisp-mode-hook #'my-aoc-elisp-flymake-setup)
+
+
 (use-package projectile
   :ensure t
   :config
