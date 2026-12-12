@@ -6,6 +6,7 @@ savehist
 saveplace
 eshell
 elpa
+/elpa-*/
 semanticdb
 url
 ede-projects.el

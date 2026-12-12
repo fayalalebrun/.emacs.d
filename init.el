@@ -1,12 +1,8 @@
 (setq gnutls-algorithm-priority "NORMAL:-VERS-TLS1.3")
 (setq load-prefer-newer t)
 
-;; OSC 52 clipboard support for terminal Emacs
-(when (not (display-graphic-p))
-  (require 'term/xterm)
-  (setq xterm-extra-capabilities '(setSelection))
-  (when (fboundp 'terminal-init-xterm)
-    (terminal-init-xterm)))
+;; Enable OSC 52 clipboard writes when Emacs initializes an xterm-compatible TTY.
+(setq xterm-extra-capabilities '(setSelection))
 
 (show-paren-mode 1)
 (toggle-truncate-lines)
@@ -36,6 +32,9 @@
 (use-package no-littering
   :ensure t
   :config
+  ;; Keep Quickstart with the versioned packages, not in the shared var directory.
+  (setq package-quickstart-file
+        (expand-file-name "package-quickstart.el" package-user-dir))
   ;; Set backup/autosave directories explicitly (no-littering-theme-backups
   ;; causes issues with Helm's helm-ff--in-backup-directory)
   (setq backup-directory-alist
@@ -339,12 +338,9 @@ Some packages/modes can transiently remap these during startup."
 (use-package projectile
   :ensure t
   :config
-  (progn
-    (projectile-global-mode)
-    (projectile-mode +1)
-    (define-key projectile-mode-map (kbd "s-p") 'projectile-command-map)
-    (define-key projectile-mode-map (kbd "C-c p") 'projectile-command-map)
-    ))
+  (projectile-mode 1)
+  (define-key projectile-mode-map (kbd "s-p") 'projectile-command-map)
+  (define-key projectile-mode-map (kbd "C-c p") 'projectile-command-map))
 
 (use-package helm-projectile
   :ensure t
@@ -718,50 +714,8 @@ Some packages/modes can transiently remap these during startup."
   ;; Force direct binding as backup
   (define-key eat-semi-char-mode-map (kbd "M-o") 'ace-window))
 
-(use-package claude-code
-  :quelpa (claude-code :fetcher github :repo "stevemolitor/claude-code.el")
-  :init
-  ;; Set notification settings BEFORE the package is loaded
-  (defun my-claude-notify (title message)
-    "Display a Linux notification using notify-send."
-    (if (executable-find "notify-send")
-        (call-process "notify-send" nil nil nil
-                      "-i" "dialog-information"
-                      "-t" "0"
-                      title message)
-      (message "%s: %s" title message))
-    (message "%s: %s" title message))
-
-  (setq claude-code-notification-function #'my-claude-notify)
-  (setq claude-code-enable-notifications t)
-  :config
-  (claude-code-mode)
-  :bind-keymap ("C-c c" . claude-code-command-map)
-  )
-
 (use-package web-server
   :ensure t)
-
-
-(use-package ai-code
-  :quelpa (ai-code :fetcher github :repo "tninja/ai-code-interface.el")
-  :config
-  ;; (require 'ai-code-notifications)
-  ;; (setq ai-code-notifications-enabled t)
-  ;; (setq ai-code-notifications-show-on-response t)
-  ;; ;; Timeout in milliseconds; 0 = stay until dismissed.
-  ;; (setq ai-code-notifications-timeout 5000)
-  ;; Prefer eat over vterm for terminal sessions.
-  (setq ai-code-backends-infra-terminal-backend 'eat)
-  (require 'ai-code-backends)
-  ;; Set a default backend so transient has concrete commands.
-  (ai-code-set-backend 'claude-code)
-  ;; Select a backend in the menu (C-c a, then s) or set one explicitly:
-  ;; (ai-code-set-backend 'claude-code-ide)
-  (global-set-key (kbd "C-c a") #'ai-code-menu)
-  (with-eval-after-load 'magit
-    (ai-code-magit-setup-transients)))
-
 
 (use-package pg
   :quelpa (pg :fetcher github :repo "emarsden/pg-el")
@@ -947,8 +901,8 @@ Some packages/modes can transiently remap these during startup."
      "%latex -interaction nonstopmode -output-directory %o %f"))
  '(org-startup-truncated nil)
   '(package-selected-packages
-    '(ag age agent-shell agent-shell-manager ai-code auctex cargo
-	clang-format claude-code code-cells comint-mime company dash
+    '(ag age agent-shell agent-shell-manager auctex cargo
+	clang-format code-cells comint-mime company dash
 	deadgrep eat ement emms envrc exec-path-from-shell eyebrowse
 	flycheck glsl-mode haskell-mode helm-lsp helm-projectile
 	helm-tramp lsp-metals lsp-pyright lsp-ui lua-mode neotree
