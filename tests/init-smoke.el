@@ -29,6 +29,23 @@
 (when (featurep 'ai-code)
   (error "AI Code was loaded at startup"))
 
+(with-temp-buffer
+  (insert "  Board item")
+  (add-text-properties (point-min) (point-max)
+                       (list 'keymap zerostack-board-mode-map))
+  (goto-char (point-min))
+  (zerostack-board-mode)
+  (unless (eq (key-binding (kbd "C-s")) 'isearch-forward)
+    (error "C-s does not start incremental search on a Zerostack board line")))
+
+(unless (eq (global-key-binding (kbd "C-s")) 'helm-occur)
+  (error "The global Helm Occur binding changed"))
+
+(unless (memq #'my-frame-sync-background-mode after-make-frame-functions)
+  (error "New frames do not synchronize their background mode"))
+
+(my-frame-sync-background-mode (selected-frame))
+
 (when (and (not noninteractive)
            (string-match-p "\\`\\(?:foot\\|xterm\\)\\(?:-\\|\\'\\)"
                            (or (tty-type) "")))

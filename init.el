@@ -228,6 +228,29 @@
 ;; Call of emacs with --daemon option.
 (add-hook 'after-make-frame-functions #'my-frame-tweaks t)
 
+(defun my-frame-sync-background-mode (&optional frame)
+  "Make FRAME choose face variants that match its `default' face.
+A graphical frame can keep the light background mode after a dark theme
+sets the `default' face background, because the frame keeps a white
+`background-color' parameter.  Such a frame then renders faces with
+their light variants."
+  (unless frame
+    (setq frame (selected-frame)))
+  (when frame
+    (let ((background (face-attribute 'default :background frame)))
+      (when (and (display-graphic-p frame)
+		 (stringp background)
+		 (not (member background '("unspecified"
+					   "unspecified-bg"
+					   "unspecified-fg"))))
+	(unless (equal background (frame-parameter frame 'background-color))
+	  (modify-frame-parameters
+	   frame (list (cons 'background-color background))))
+	(frame-set-background-mode frame)))))
+
+;; Sync frames that Emacs creates after startup (see `my-frame-tweaks' above).
+(add-hook 'after-make-frame-functions #'my-frame-sync-background-mode t)
+
   
 (use-package org-download
   :ensure t
@@ -734,6 +757,8 @@ Some packages/modes can transiently remap these during startup."
   :ensure t)
 
 (load-file (expand-file-name "~/sources/zerostack/emacs/zerostack.el"))
+;; Helm Occur fails when there is no default search text at point.
+(define-key zerostack-board-mode-map (kbd "C-s") #'isearch-forward)
 
 ;; Keep shell-command-x and envrc behavior together.
 (defun my-envrc--shell-command-x-with-local-env (orig-fun command &optional output-buffer &rest args)
@@ -900,19 +925,19 @@ Some packages/modes can transiently remap these during startup."
      "%latex -interaction nonstopmode -output-directory %o %f"
      "%latex -interaction nonstopmode -output-directory %o %f"))
  '(org-startup-truncated nil)
-  '(package-selected-packages
-    '(ag age agent-shell agent-shell-manager auctex cargo
-	clang-format code-cells comint-mime company dash
-	deadgrep eat ement emms envrc exec-path-from-shell eyebrowse
-	flycheck glsl-mode haskell-mode helm-lsp helm-projectile
-	helm-tramp lsp-metals lsp-pyright lsp-ui lua-mode neotree
-	nix-ts-mode no-littering opencode org-download org-roam
-	pdf-tools pgmacs platformio-mode prettier prodigy
-	quelpa-use-package rust-mode sbt-mode scala-ts-mode separedit
-	shell-command-x toml-mode typst-preview typst-ts-mode
-	web-server xelb yasnippet))
-  '(package-vc-selected-packages nil)
-  '(pdf-tools-handle-upgrades nil)
+ '(package-selected-packages
+   '(ag age agent-shell agent-shell-manager anki-study auctex
+	cargo clang-format code-cells comint-mime company
+	dash deadgrep eat ement emms envrc exec-path-from-shell
+	eyebrowse flycheck glsl-mode haskell-mode helm-lsp
+	helm-projectile helm-tramp lsp-metals lsp-pyright lsp-ui
+	lua-mode neotree nix-ts-mode no-littering opencode
+	org-download org-roam pdf-tools pgmacs platformio-mode
+	prettier prodigy quelpa-use-package rust-mode sbt-mode
+	scala-ts-mode separedit shell-command-x toml-mode
+	typst-preview typst-ts-mode web-server xelb yasnippet))
+ '(package-vc-selected-packages nil)
+ '(pdf-tools-handle-upgrades nil)
  '(safe-local-variable-directories
    '("/home/fal/Sync/rtlking/" "/home/fal/Default Folder/rtlking/"
      "/home/fal/sources/rtlking/"))
@@ -1015,3 +1040,6 @@ Some packages/modes can transiently remap these during startup."
          "org.freedesktop.portal.Settings" "SettingChanged"
          #'my-system-theme-apply))
   (my-system-theme-apply))
+
+;; Keep the frames that already exist after the theme is in place.
+(mapc #'my-frame-sync-background-mode (frame-list))
