@@ -61,6 +61,13 @@
 (use-package ement
   :quelpa (ement :fetcher github :repo "alphapapa/ement.el"))
 
+(use-package advent-mode
+  :quelpa (advent-mode :fetcher github :repo "vkazanov/advent-mode")
+  :custom
+  (advent-root-dir (expand-file-name "~/projects/aoc"))
+  :config
+  (global-advent-mode 1))
+
 (use-package aweshell
   :bind ([(control return)] . aweshell-dedicated-toggle)
   )
@@ -926,7 +933,7 @@ Some packages/modes can transiently remap these during startup."
      "%latex -interaction nonstopmode -output-directory %o %f"))
  '(org-startup-truncated nil)
  '(package-selected-packages
-   '(ag age agent-shell agent-shell-manager anki-study auctex
+   '(advent-mode ag age agent-shell agent-shell-manager anki-study auctex
 	cargo clang-format code-cells comint-mime company
 	dash deadgrep eat ement emms envrc exec-path-from-shell
 	eyebrowse flycheck glsl-mode haskell-mode helm-lsp
